@@ -100,7 +100,7 @@ export default function SyncView({ store }: { store: Store }) {
           {busy ? '连接中...' : '测试连接并初始化仓库'}
         </button>
         {msg && <p className="rounded-lg bg-divider px-3 py-2 text-xs text-ink">{msg}</p>}
-        {syncMsg && <p className={`rounded-lg px-3 py-2 text-xs ${sync === 'error' ? 'bg-badbg text-red-700' : 'bg-divider text-sub'}`}>{syncMsg}</p>}
+        {syncMsg && <p className={`rounded-lg px-3 py-2 text-xs ${sync === 'error' ? 'bg-badbg text-badfg' : 'bg-divider text-sub'}`}>{syncMsg}</p>}
         {!hasToken && <p className="text-xs text-sub">当前为本地模式；填写完整的同步配置后可连接 GitHub。</p>}
       </section>
 
@@ -109,15 +109,6 @@ export default function SyncView({ store }: { store: Store }) {
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <WeightSetting label="初始体重 (kg)" value={data.config.startWeight} onSave={(startWeight) => setConfig({ startWeight })} />
           <WeightSetting label="目标体重 (kg)" value={data.config.targetWeight} onSave={(targetWeight) => setConfig({ targetWeight })} />
-          <div>
-            <label className="label">护肤 3 日循环起始日（该日为 D1）</label>
-            <input
-              className="input num"
-              type="date"
-              value={data.config.skincareCycleStart}
-              onChange={(e) => e.target.value && setConfig({ skincareCycleStart: e.target.value })}
-            />
-          </div>
           <div>
             <label className="label">力量训练隔日循环起始日（该日训练）</label>
             <input
