@@ -34,7 +34,7 @@ export default function App() {
       />
 
       {view === 'today' && (
-        <main className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-12 xl:gap-5">
+        <main className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 xl:grid-cols-12 xl:gap-5">
           <TaskCard data={store.data} todayKey={todayKey} update={store.updateLog} setConfig={store.setConfig} />
           <WeightCard data={store.data} todayKey={todayKey} update={store.updateLog} />
           <InsightsCard data={store.data} todayKey={todayKey} />

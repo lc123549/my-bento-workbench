@@ -362,7 +362,7 @@ export default function TaskCard({
   const kcalRate = planned.total > 0 ? Math.min(1, burned.total / planned.total) : 0
 
   return (
-    <section className="card flex flex-col gap-5 p-4 md:col-span-2 md:p-5 xl:col-span-5">
+    <section className="card flex flex-col gap-5 p-4 md:col-span-2 md:p-5 xl:col-span-5 xl:row-span-2">
       <div>
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
