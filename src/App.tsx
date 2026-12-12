@@ -8,7 +8,6 @@ import TaskCard from './components/TaskCard'
 import WeightCard from './components/WeightCard'
 import InsightsCard from './components/InsightsCard'
 import MetricCards from './components/MetricCards'
-import ExecutionMatrixCard from './components/ExecutionMatrixCard'
 import MonthView from './components/MonthView'
 import SyncView from './components/SyncView'
 
@@ -20,7 +19,7 @@ export default function App() {
 
   return (
     <div
-      className="mx-auto max-w-[1600px] px-3 pt-3 md:px-5 md:pt-4"
+      className="mx-auto max-w-[1560px] px-3 pt-3 md:px-6 md:pt-4 xl:px-8"
       style={{ paddingBottom: 'max(1.5rem, calc(env(safe-area-inset-bottom) + 1rem))' }}
     >
       <Header
@@ -35,12 +34,11 @@ export default function App() {
       />
 
       {view === 'today' && (
-        <main className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-12 xl:gap-4">
-          <TaskCard data={store.data} todayKey={todayKey} update={store.updateLog} />
+        <main className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-12 xl:gap-5">
+          <TaskCard data={store.data} todayKey={todayKey} update={store.updateLog} setConfig={store.setConfig} />
           <WeightCard data={store.data} todayKey={todayKey} update={store.updateLog} />
           <InsightsCard data={store.data} todayKey={todayKey} />
           <MetricCards data={store.data} todayKey={todayKey} />
-          <ExecutionMatrixCard data={store.data} todayKey={todayKey} update={store.updateLog} />
         </main>
       )}
       {view === 'month' && <MonthView data={store.data} todayKey={todayKey} update={store.updateLog} />}

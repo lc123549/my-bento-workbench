@@ -37,7 +37,7 @@ function mergeFields(
 
 const asRecord = (value: object) => value as Record<string, unknown>
 const checks = new Set(['breakfast', 'lunch', 'dinner', 'walkDone', 'strengthDone', 'motorDone', 'skincareDone'])
-const counters = new Set(['walkMinutes', 'strengthSets', 'motorMinutes', 'updatedAt'])
+const counters = new Set(['walkMinutes', 'strengthSets', 'motorMinutes', 'updatedAt', 'count'])
 
 function reconcile(local: AppData, remote: AppData, base?: AppData, replay = false): AppData {
   const logs = Object.fromEntries(

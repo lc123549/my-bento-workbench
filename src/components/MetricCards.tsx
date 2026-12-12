@@ -15,13 +15,12 @@ import {
   walkMinutesDone,
   weekKeysUntil,
 } from '../lib/stats'
-import { Tag } from './ui'
 
 export function heatColor(rate: number, hasRecord: boolean): string {
-  if (!hasRecord || rate <= 0) return '#F3F4F6'
-  if (rate < 0.5) return '#BBF7D0'
-  if (rate < 0.8) return '#4ADE80'
-  return '#16A34A'
+  if (!hasRecord || rate <= 0) return 'var(--surface-subtle-hover)'
+  if (rate < 0.5) return 'color-mix(in srgb, var(--ok) 28%, transparent)'
+  if (rate < 0.8) return 'color-mix(in srgb, var(--ok) 58%, transparent)'
+  return 'var(--ok)'
 }
 
 function MetricShell({
@@ -30,6 +29,7 @@ function MetricShell({
   big,
   unit,
   tag,
+  period = '近 7 天',
   children,
 }: {
   icon: ReactNode
@@ -37,22 +37,21 @@ function MetricShell({
   big: string | number
   unit: string
   tag: ReactNode
+  period?: string
   children: ReactNode
 }) {
   return (
-    <section className="card flex flex-col gap-2 p-4 xl:col-span-3">
-      <div className="flex items-center gap-2 text-sm font-bold">
-        <span className="text-sub">{icon}</span>
-        {title}
+    <section className="card flex flex-col gap-4 p-4 md:p-5 xl:col-span-3">
+      <h2 className="flex items-center gap-2 text-[13px] font-medium text-sub">
+        {icon}{title}
+      </h2>
+      <div className="num text-[34px] font-semibold leading-none tracking-tight">
+        {big}<span className="ml-1.5 text-sm font-normal tracking-normal text-sub">{unit}</span>
       </div>
-      <div className="flex items-end justify-between gap-2">
-        <div className="num text-4xl font-bold leading-none">
-          {big}
-          <span className="ml-1 text-sm font-medium text-sub">{unit}</span>
-        </div>
-        {tag}
+      <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-sub">
+        <span>{period}</span>{tag}
       </div>
-      <div className="h-10">{children}</div>
+      <div className="h-9 min-w-0">{children}</div>
     </section>
   )
 }
@@ -101,9 +100,9 @@ export default function MetricCards({ data, todayKey }: { data: AppData; todayKe
         title="自重训练"
         big={totalSets}
         unit="组"
-        tag={<Tag color="ok">本周 +{weekSets} 组</Tag>}
+        tag={<span className="num text-ok">本周 +{weekSets} 组</span>}
       >
-        <MiniBar values={last7.map((k) => sumField(data, [k], strengthSetsDone))} color="#10B981" />
+        <MiniBar values={last7.map((k) => sumField(data, [k], strengthSetsDone))} color="var(--ok)" />
       </MetricShell>
 
       <MetricShell
@@ -111,9 +110,9 @@ export default function MetricCards({ data, todayKey }: { data: AppData; todayKe
         title="晚间快走"
         big={totalWalk}
         unit="min"
-        tag={<Tag color="ok">今日 +{todayWalk} min</Tag>}
+        tag={<span className="num text-ok">今日 +{todayWalk} min</span>}
       >
-        <MiniLine values={last7.map((k) => sumField(data, [k], walkMinutesDone))} color="#10B981" />
+        <MiniLine values={last7.map((k) => sumField(data, [k], walkMinutesDone))} color="var(--ok)" />
       </MetricShell>
 
       <MetricShell
@@ -121,9 +120,9 @@ export default function MetricCards({ data, todayKey }: { data: AppData; todayKe
         title="电机学习"
         big={totalHours.toFixed(1)}
         unit="h"
-        tag={<Tag color="focus">今日 +{todayHours.toFixed(1)} h</Tag>}
+        tag={<span className="num text-focus">今日 +{todayHours.toFixed(1)} h</span>}
       >
-        <MiniLine values={last7.map((k) => sumField(data, [k], motorMinutes) / 60)} color="#3B82F6" />
+        <MiniLine values={last7.map((k) => sumField(data, [k], motorMinutes) / 60)} color="var(--blue)" />
       </MetricShell>
 
       <MetricShell
@@ -131,7 +130,8 @@ export default function MetricCards({ data, todayKey }: { data: AppData; todayKe
         title="全勤连击"
         big={currentStreak(data, todayKey)}
         unit="天"
-        tag={<Tag color="warn">历史最高 {bestStreak(data)} 天</Tag>}
+        tag={<span className="num">最高 {bestStreak(data)} 天</span>}
+        period="近 14 天"
       >
         <div className="flex h-full items-center gap-[3px]">
           {last14.map((k) => (

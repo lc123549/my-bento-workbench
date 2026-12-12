@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "test": "node --test tests/github-sync.test.mjs",
+    "test": "node --test --test-concurrency=1 tests/github-sync.test.mjs tests/ui.test.mjs tests/kcal.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
