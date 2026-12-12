@@ -1,8 +1,25 @@
+/** 自重循环里的一个固定动作；kcalPerRep845 是 84.5 kg 体重下每次的热量 */
+export interface CircuitMove {
+  name: string
+  reps: number
+  kcalPerRep845: number
+  order: number
+}
+
+/** 某天的额外加练；kcalPerUnit845 是 84.5 kg 体重下每组的热量 */
+export interface ExtraMove {
+  name: string
+  count: number
+  kcalPerUnit845: number
+}
+
 export interface Config {
   startWeight: number
   targetWeight: number
   skincareCycleStart: string
   workoutCycleStart: string
+  /** 以 id 为键，便于同步时按字段合并 */
+  circuit: Record<string, CircuitMove>
 }
 
 export interface DayLog {
@@ -16,6 +33,7 @@ export interface DayLog {
   }
   study: { motorMinutes: number; motorDone: boolean }
   skincareDone: boolean
+  extras: Record<string, ExtraMove>
   updatedAt: number
 }
 

@@ -1,7 +1,15 @@
 import type { AppData, Config, DayLog } from '../types'
 import { addDays, diffDays, mod, parseKey, toKey, weekStartKey } from './date'
 
+export const DEFAULT_CIRCUIT: Config['circuit'] = {
+  c1: { name: '胯下拍掌', reps: 68, kcalPerRep845: 0.25, order: 1 },
+  c2: { name: '侧提膝', reps: 48, kcalPerRep845: 0.22, order: 2 },
+  c3: { name: '深蹲', reps: 24, kcalPerRep845: 0.42, order: 3 },
+  c4: { name: '俯卧撑', reps: 20, kcalPerRep845: 0.6, order: 4 },
+}
+
 export const DEFAULT_CONFIG: Config = {
+  circuit: DEFAULT_CIRCUIT,
   startWeight: 86.0,
   targetWeight: 79.9,
   skincareCycleStart: '2026-11-21',
@@ -16,12 +24,13 @@ export function emptyLog(): DayLog {
     workout: { walkMinutes: 35, walkDone: false, strengthSets: 5, strengthDone: false },
     study: { motorMinutes: 0, motorDone: false },
     skincareDone: false,
+    extras: {},
     updatedAt: 0,
   }
 }
 
 export function defaultData(): AppData {
-  return { version: 1, config: { ...DEFAULT_CONFIG }, logs: {} }
+  return { version: 1, config: { ...DEFAULT_CONFIG, circuit: { ...DEFAULT_CIRCUIT } }, logs: {} }
 }
 
 /** 读取某天记录并补全缺省字段，保证旧数据/手改数据也不会让页面崩溃 */
@@ -35,6 +44,7 @@ export function getLog(data: AppData, key: string): DayLog {
     workout: { ...base.workout, ...(l.workout ?? {}) },
     study: { ...base.study, ...(l.study ?? {}) },
     skincareDone: !!l.skincareDone,
+    extras: { ...(l.extras ?? {}) },
     updatedAt: l.updatedAt ?? 0,
   }
 }
@@ -44,38 +54,17 @@ export function isStrengthDay(config: Config, key: string): boolean {
   return mod(diffDays(key, config.workoutCycleStart), 2) === 0
 }
 
-/** 护肤循环第几天，返回 1 / 2 / 3 */
-export function skincareDay(config: Config, key: string): 1 | 2 | 3 {
-  return (mod(diffDays(key, config.skincareCycleStart), 3) + 1) as 1 | 2 | 3
-}
-
-export const SKINCARE_INFO = {
-  1: {
-    pill: '护肤 D1：维A酸 → 尿素',
-    tip: '先点涂维A酸乳霜（局部）→ 等待 15 分钟 → 涂尿素乳膏保湿封层；严禁叠加酸类。',
-  },
-  2: {
-    pill: '护肤 D2：20%壬二酸 → 尿素',
-    tip: '先薄涂 20% 壬二酸 → 晾干 15 分钟 → 涂尿素乳膏锁水；严禁叠加果酸乳。',
-  },
-  3: {
-    pill: '护肤 D3：果酸凡士林',
-    tip: '只涂含果酸的凡士林身体乳，不再叠加其他药膏。',
-  },
-} as const
-
 /** 当天完成率 0~1。休息日的自重训练不计入分母，除非用户实际完成了。 */
 export function completionRate(data: AppData, key: string): number {
   const l = getLog(data, key)
   const strengthDay = isStrengthDay(data.config, key)
   let done = 0
-  let total = 6
+  let total = 5
   done += l.diet.breakfast ? 1 : 0
   done += l.diet.lunch ? 1 : 0
   done += l.diet.dinner ? 1 : 0
   done += l.workout.walkDone ? 1 : 0
   done += l.study.motorDone ? 1 : 0
-  done += l.skincareDone ? 1 : 0
   if (strengthDay || l.workout.strengthDone) {
     total += 1
     done += l.workout.strengthDone ? 1 : 0

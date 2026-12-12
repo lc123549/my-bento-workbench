@@ -15,6 +15,15 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="工作台" />
     <title>EMBEDDED LAB · 个人工作台</title>
+    <script>
+      // 绘制前应用本机保存的主题，避免暗色用户看到白屏闪烁；默认浅色
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('workbench-theme') === 'dark' ? 'dark' : 'light'
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light'
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
