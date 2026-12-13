@@ -10,14 +10,12 @@ import type { LogPatch } from '../store'
 export default function WeightCard({
   data,
   todayKey,
-  update,
+  openModal,
 }: {
   data: AppData
   todayKey: string
-  update: (key: string, p: LogPatch) => void
+  openModal: () => void
 }) {
-  const [open, setOpen] = useState(false)
-  const [val, setVal] = useState('')
   const current = latestWeight(data, todayKey)
   const { startWeight } = data.config
   const toGoal = +(current - GOAL_LINE).toFixed(1)
@@ -28,31 +26,17 @@ export default function WeightCard({
     [data, todayKey]
   )
 
-  const openModal = () => {
-    const today = getLog(data, todayKey).weight
-    setVal(String(today ?? current))
-    setOpen(true)
-  }
-  const nudge = (d: number) => {
-    const n = parseFloat(val)
-    setVal(((Number.isNaN(n) ? current : n) + d).toFixed(1))
-  }
-  const save = () => {
-    const n = parseFloat(val)
-    if (Number.isNaN(n) || n < 20 || n > 300) return
-    update(todayKey, (l) => ({ ...l, weight: +n.toFixed(1) }))
-    setOpen(false)
-  }
+  const recorded = getLog(data, todayKey).weight != null
   const weights = series.map((s) => s.weight)
   const lo = Math.floor(Math.min(GOAL_LINE, ...weights) - 1)
   const hi = Math.ceil(Math.max(startWeight, ...weights) + 0.5)
 
   return (
-    <section className="card flex flex-col gap-5 p-4 md:col-span-2 md:p-5 xl:col-span-7">
+    <section className="card flex min-w-0 flex-col gap-5 p-4 md:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="panel-title">体重趋势</h2>
         <button className="btn btn-sm !border-transparent !bg-focusbg !text-focusfg hover:!brightness-95" onClick={openModal}>
-          <Plus size={14} />记录今日体重
+          <Plus size={14} />{recorded ? '编辑今日体重' : '记录今日体重'}
         </button>
       </div>
 
@@ -123,7 +107,34 @@ export default function WeightCard({
         </div>
       </div>
 
-      <Modal open={open} onClose={() => setOpen(false)} title="记录今日体重">
+    </section>
+  )
+}
+
+export function WeightEditor({ data, todayKey, update, onClose, onSaved }: {
+  data: AppData
+  todayKey: string
+  update: (key: string, patch: LogPatch) => void
+  onClose: () => void
+  onSaved: (message: string) => void
+}) {
+  const previous = getLog(data, todayKey).weight
+  const current = previous ?? latestWeight(data, todayKey)
+  const [val, setVal] = useState(String(current))
+  const value = Number(val.trim().replace(',', '.'))
+  const valid = /^\d+(?:[.,]\d+)?$/.test(val.trim()) && value >= 20 && value <= 300
+  const nudge = (delta: number) => {
+    setVal(Math.min(300, Math.max(20, (valid ? value : current) + delta)).toFixed(1))
+  }
+  const save = () => {
+    if (!valid) return
+    const weight = Number(value.toFixed(1))
+    update(todayKey, (log) => ({ ...log, weight }))
+    onSaved(`已保存 ${weight.toFixed(1)} kg`)
+    onClose()
+  }
+  return (
+    <Modal open onClose={onClose} title={previous == null ? '记录今日体重' : '编辑今日体重'}>
         <label htmlFor="today-weight" className="label">体重（kg），范围 20–300</label>
         <div className="flex items-center gap-2">
           <button className="btn !px-2 text-xs" onClick={() => nudge(-0.1)}>-0.1 kg</button>
@@ -138,8 +149,8 @@ export default function WeightCard({
           />
           <button className="btn !px-2 text-xs" onClick={() => nudge(0.1)}>+0.1 kg</button>
         </div>
-        <button className="btn btn-primary mt-5 w-full" onClick={save}>保存</button>
-      </Modal>
-    </section>
+        {!valid && <p role="alert" className="mt-2 text-sm text-badfg">请输入 20–300 之间的数字</p>}
+        <button className="btn btn-primary mt-5 w-full" disabled={!valid} onClick={save}>保存</button>
+    </Modal>
   )
 }

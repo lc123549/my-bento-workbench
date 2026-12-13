@@ -1,14 +1,31 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { GithubSettings } from './types'
-import { DEFAULT_GH, loadGh, loadToken, saveGh, saveToken } from './lib/storage'
+import { DEFAULT_GH, loadGh, loadSyncQueue, loadToken, saveGh, saveToken } from './lib/storage'
 import { bindSyncEvents, SyncController } from './services/syncController'
+import { sameData } from './lib/syncMerge'
+import { focusKey } from './lib/focusTimer'
 
 export type { LogPatch } from './services/syncController'
 
 export function useStore() {
   const [gh, setGhState] = useState(loadGh)
   const [token, setTokenState] = useState(loadToken)
-  const [controller] = useState(() => new SyncController(gh, token))
+  const [controller, setController] = useState(() => new SyncController(gh, token))
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      const focusEnded = event.key === focusKey && event.newValue === null
+      const editedDuringFocus = event.key === 'wb:sync-state' && localStorage.getItem(focusKey)
+      if (!focusEnded && !editedDuringFocus) return
+      const snapshot = controller.getSnapshot()
+      if (snapshot.sync === 'error') return
+      if (sameData(loadSyncQueue().data, snapshot.data)) return
+      // Reload the entire queue (including its base) without turning a peer edit into another edit.
+      controller.stop()
+      setController(new SyncController(gh, token))
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [controller, gh, token])
   const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot)
 
   useEffect(() => {

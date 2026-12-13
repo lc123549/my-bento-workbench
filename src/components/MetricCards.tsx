@@ -41,7 +41,7 @@ function MetricShell({
   children: ReactNode
 }) {
   return (
-    <section className="card flex flex-col gap-4 p-4 md:p-5 xl:col-span-3">
+    <section className="card flex flex-col gap-4 p-3 sm:p-5">
       <h2 className="flex items-center gap-2 text-[13px] font-medium text-sub">
         {icon}{title}
       </h2>

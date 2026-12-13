@@ -55,7 +55,7 @@ export function isStrengthDay(config: Config, key: string): boolean {
 }
 
 /** 当天完成率 0~1。休息日的自重训练不计入分母，除非用户实际完成了。 */
-export function completionRate(data: AppData, key: string): number {
+export function taskCounts(data: AppData, key: string) {
   const l = getLog(data, key)
   const strengthDay = isStrengthDay(data.config, key)
   let done = 0
@@ -69,6 +69,11 @@ export function completionRate(data: AppData, key: string): number {
     total += 1
     done += l.workout.strengthDone ? 1 : 0
   }
+  return { done, total }
+}
+
+export function completionRate(data: AppData, key: string): number {
+  const { done, total } = taskCounts(data, key)
   return done / total
 }
 

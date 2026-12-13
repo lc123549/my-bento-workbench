@@ -59,7 +59,7 @@ export default function InsightsCard({ data, todayKey }: { data: AppData; todayK
   ]
 
   return (
-    <section className="card flex flex-col gap-4 p-4 md:col-span-2 md:p-5 xl:col-span-7">
+    <section className="card flex flex-col gap-4 p-4 md:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="panel-title">规律简报</h2>
         <p className="text-xs text-sub">根据你的实际记录整理</p>

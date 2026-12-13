@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 
 export function Tag({ color, children }: { color: 'ok' | 'warn' | 'bad' | 'focus' | 'gray'; children: ReactNode }) {
   const m = {
@@ -33,13 +33,19 @@ export function Modal({
   title: string
   children: ReactNode
 }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const element = dialog.current
+    if (!open || !element) return
+    element.showModal()
+    return () => element.close()
+  }, [open])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--overlay)] p-2 md:items-center md:p-4" onClick={onClose}>
+    <dialog ref={dialog} onCancel={(event) => { event.preventDefault(); onClose() }}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 text-ink backdrop:bg-[var(--overlay)] open:flex open:items-end open:justify-center open:p-2 md:open:items-center md:open:p-4" onClick={onClose}
+      role="dialog" aria-modal="true" aria-label={title}>
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
         className="card !bg-surface max-h-[calc(100dvh-1rem)] w-full max-w-md overflow-y-auto p-5 shadow-pop md:max-h-[calc(100dvh-2rem)]"
         style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
         onClick={(e) => e.stopPropagation()}
@@ -50,6 +56,6 @@ export function Modal({
         </div>
         {children}
       </div>
-    </div>
+    </dialog>
   )
 }
